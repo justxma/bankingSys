@@ -3,24 +3,33 @@
 
 #include "clientConfig.h"
 #include <stdio.h>
+#include <stdbool.h>
 
 #define INITIAL_BANK_CAPACITY 1000
+#define DEFAULT_HASH_SEED 739
+
 typedef char *key;
 typedef int   value;
 typedef uint64_t (*hashFunction)(key, value);
 
+typedef struct clientList{
+	userAcc *user;
+	struct clientList *next; 
+}clientList;
+
 typedef struct hashTable {
-	userAcc	   **users;
-	uint32_t     size;
-	hashFunction hashingFunction;
+	clientList	    **users;
+	uint32_t     	size;
+	uint32_t 		count;
+	hashFunction 	hashingFunction;
 } hashTable;
 
-userAccPtr createNode(uint32_t tempID, uint64_t tempCNP, char *tempIBAN,
-		      char *tempSurname, char *tempName, char *tempPassword,
-		      double tempSold);
+uint64_t defaultFunction(key clientKey , value seed);
+userAccPtr createNode(userAcc user);
 
-userAccPtr *addUser(userAccPtr *hashTable, int *tableSize, uint32_t tempID,
-		    uint64_t tempCNP, char *tempIBAN, char *tempSurname,
-		    char *tempName, char *tempPassword, double tempSold);
+hashTable *initTable(hashFunction clientHashing);
+bool addUser(hashTable *hashTable, userAcc targetClient);
+userAccPtr findUser(const hashTable *table , const char *targetIBAN);
+void freeTable(hashTable *table);
 
 #endif
