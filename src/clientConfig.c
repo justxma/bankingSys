@@ -8,17 +8,19 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 // functions for creating hashing table , hash index , add note to table
-void loadDataBase(dbConfig *dataBaseConfig, userAccPtr *hashTable,
-		  int *tableSize)
+void loadDataBase(dbConfig *dataBaseConfig, hashTable *table)
 {
+
+	// TODO:: corecting the creation of the database enviroment
 	FILE *dataBase = fopen(DATABASE_FILE, "r");
-	if (!dataBase) {
-		printf(BOLD_RED
-		       "Error occurred when openning the dataBase file!\n" RESET);
-		exit(EXIT_FAILURE);
-	}
+	// if (!dataBase) {
+	// 	printf(BOLD_RED
+	// 	       "Error occurred when openning the dataBase file!\n" RESET);
+	// 	exit(EXIT_FAILURE);
+	// }
 	if (!dataBase)
 	{
 		printf(BOLD_RED "dataBase file not found!\n" BOLD_GREEN "Creating dataBase file..." RESET);
@@ -38,7 +40,7 @@ void loadDataBase(dbConfig *dataBaseConfig, userAccPtr *hashTable,
 
 	uint32_t tempID;
 	uint64_t tempCNP;
-	uint64_t tempSold;
+	int64_t tempSold;
 	char	 tempIBAN[MAX_IBAN_LENGHT];
 	char	 tempSurname[MAX_USER_NAME_LENGHT];
 	char	 tempName[MAX_USER_NAME_LENGHT];
@@ -56,8 +58,12 @@ void loadDataBase(dbConfig *dataBaseConfig, userAccPtr *hashTable,
 				printf(BOLD_RED
 				       "Error occurred when reading from data base!\n" RESET);
 			}
-			addUser(hashTable, tableSize, tempID, tempCNP, tempIBAN,
+			userAcc currentClient = createClient(tempID, tempCNP, tempIBAN,
 				tempSurname, tempName, tempPassword, tempSold);
+			if (addUser(table , currentClient)){
+				printf("AddUser function error!\n");
+				exit(EXIT_FAILURE);
+			}
 			// cryptString(&buffer);
 			// printf("%s" , buffer);
 		}
@@ -79,13 +85,14 @@ void loadDataBase(dbConfig *dataBaseConfig, userAccPtr *hashTable,
 	fclose(dataBase);
 }
 
-short int checkClient(userAccPtr *hashTable, int tableSize){
-	if(hashTable == NULL){
-		return -1; 
-	} else if(tableSize == 0){
-		return -1;
+bool checkClient(hashTable *table, const char *targetIBAN){
+	userAccPtr targetClient = findUser(table , targetIBAN);
+	if(!targetClient){
+		printf("User was not found!\n");
+		return false;
 	}
-	return 0;
+	printf("User was found!\n");
+	return true;
 }
 
 // void printDataBase(userAccPtr *hashTable){

@@ -18,6 +18,34 @@ uint64_t defaultFunction(key clientKey , value seed){
 	return hash;
 }
 
+userAcc createClient(uint32_t id, uint64_t cnp, const char *iban,
+			      const char *surname, const char *name,
+			      const char *pass, int64_t sold)
+{
+	userAcc u = {0};
+	u.ID	  = id;
+	u.CNP	  = cnp;
+	u.sold	  = sold;
+
+	if (iban) {
+		strncpy(u.IBAN, iban, MAX_IBAN_LENGHT - 1);
+		u.IBAN[MAX_IBAN_LENGHT - 1] = '\0';
+	}
+	if (surname) {
+		strncpy(u.surname, surname, MAX_USER_NAME_LENGHT - 1);
+		u.surname[MAX_USER_NAME_LENGHT - 1] = '\0';
+	}
+	if (name) {
+		strncpy(u.name, name, MAX_USER_NAME_LENGHT - 1);
+		u.name[MAX_USER_NAME_LENGHT - 1] = '\0';
+	}
+	if (pass) {
+		strncpy(u.password, pass, MAX_USER_PASS_LENGHT - 1);
+		u.password[MAX_USER_PASS_LENGHT - 1] = '\0';
+	}
+	return u;
+}
+
 userAccPtr createNode(userAcc currentClient)
 {
 	userAccPtr targetClient = malloc(sizeof(struct userAcc));

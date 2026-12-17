@@ -3,7 +3,6 @@
 #include "./include/configDB.h"
 #include "./include/cryptString.h"
 #include "./include/hashTable.h"
-#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,28 +26,44 @@
 // search_client_in_dataBase
 
 // Functions for UI
-void clientUIFunction(userAccPtr *hashTable, int *tableSize)
+void clientUIFunction(hashTable *table)
 {
   // printf("\nYou're in the client section of the program!\n");
-  if(checkClient(hashTable , (*tableSize)) == 1){
+
+	printf("Enter the IBAN for logging in: ");
+	char *targetIBAN = malloc(sizeof(char) * MAX_IBAN_LENGHT);
+	scanf("%s",  targetIBAN);
+
+	if(!checkClient(table , targetIBAN)){
+		printf("Can not login!\n");
+		// register log
+		return ;
+	}
+
+//   if(checkClient(hashTable , (*tableSize)) == 1){
   
-  } else if(checkClient(hashTable , *(tableSize) == -1)){
-    printf(BOLD_RED "Table for now is empty!\nFirst insert users to acces the data base!\n" RESET);
-  } else {
-    printf(BOLD_RED "Any jailbreak attempt will be stopped and recoreded!\n" RESET);
-    // register in log file
-  }
-  return;
+//   } else if(checkClient(hashTable , *(tableSize))){
+//     printf(BOLD_RED "Table for now is empty!\nFirst insert users to acces the data base!\n" RESET);
+//   } else {
+//     printf(BOLD_RED "Any jailbreak attempt will be stopped and recoreded!\n" RESET);
+//     // register in log file
+//   }
+	free(targetIBAN);
+  	return;
 }
 
-void adminUIFunction(dbConfig *config, userAccPtr *hashTable,
-		     int *hashTableSize)
+void adminUIFunction(dbConfig *config, hashTable *table)
 {
 	// printf("\nYou're in the admin section of the program!\n");
-	loadDataBase(config, hashTable, hashTableSize);
-  if(checkClient(hashTable , *hashTableSize) == -1){
-    printf(BOLD_RED "Table is empty!\n" RESET);
-  }
+	loadDataBase(config, table);
+	char *targetIBAN = malloc(sizeof(char) * MAX_IBAN_LENGHT);
+	printf("Enter the IBAN for the searched user : ");
+	scanf("%s" , targetIBAN);
+	if(!checkClient(table , targetIBAN)){
+		printf("Invalid user!\n");
+		return;
+	}
+	free(targetIBAN);
 }
 
 void displayBankingLogo(){
@@ -61,15 +76,12 @@ void displayBankingLogo(){
 int main(void)
 {
 	displayBankingLogo();
-	userAccPtr *hashTable =
-		malloc(sizeof(userAccPtr) * INITIAL_BANK_CAPACITY);
-	if (!hashTable) {
+	hashTable *table = initTable(NULL);
+	if (!table) {
 		printf(BOLD_RED
 		       "Error occurred when creating the hash table!\n" RESET);
 		exit(EXIT_FAILURE);
 	}
-	int hashTableSize = 0;
-
 	// load data base config
 	dbConfig config;
 	verifyFile(&config);
@@ -80,15 +92,15 @@ int main(void)
 	char option;
 	scanf("%c", &option);
 	if (option == '1') {
-		clientUIFunction(hashTable, &hashTableSize);
+		clientUIFunction(table);
 	} else if (option == '2') {
-		adminUIFunction(&config, hashTable, &hashTableSize);
+		adminUIFunction(&config, table);
 	} else {
 		printf(BOLD_RED "Any jailbreak attempts are recorded!\n" RESET);
 		// .log file registration
 	}
 	// printDataBase(hashTable);
 	// saveConfig(&config);
-	free(hashTable);
+	freeTable(table);
 	return 0;
 }
