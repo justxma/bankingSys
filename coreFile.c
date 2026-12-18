@@ -52,18 +52,93 @@ void clientUIFunction(hashTable *table)
   	return;
 }
 
+void adminMenu(){
+	printf("\n ---Admin Menu--- \n0. Exit\n1. See all the data base\n2. Add user\n3. Delete user\n4. Find user\n5. Exit\n6. Save Data Base\nOption : ");
+}
+
 void adminUIFunction(dbConfig *config, hashTable *table)
 {
 	// printf("\nYou're in the admin section of the program!\n");
 	loadDataBase(config, table);
-	char *targetIBAN = malloc(sizeof(char) * MAX_IBAN_LENGHT);
-	printf("Enter the IBAN for the searched user : ");
-	scanf("%s" , targetIBAN);
-	if(!checkClient(table , targetIBAN)){
-		printf("Invalid user!\n");
-		return;
+
+	printf("\n ---Admin Login--- \n");
+	// admin functions for login in 
+	char option = 'a';
+	while(option != '0'){
+		adminMenu();
+		scanf(" %c" , &option);
+		switch(option){
+			case '0':
+				printf("Exiting admin section...\n");
+				sleep(1);
+			break;
+			case '1':
+				displayDB(table);
+			break;
+			case '2':
+				printf("Enter the users credentials : \n");
+				uint32_t tempID;
+				uint64_t tempCNP;
+				int64_t tempSold;
+				char	 tempIBAN[MAX_IBAN_LENGHT];
+				char	 tempSurname[MAX_USER_NAME_LENGHT];
+				char	 tempName[MAX_USER_NAME_LENGHT];
+				char	 tempPassword[MAX_USER_PASS_LENGHT];
+
+				printf("ID: ");
+				scanf("%d" , &tempID);
+
+				printf("CNP: ");
+				scanf(" %ld" , &tempCNP);
+				
+				printf("IBAN: ");
+				scanf(" %s" , tempIBAN);
+				
+				printf("Name: ");
+				scanf(" %s" , tempName);
+				
+				printf("Surname: ");
+				scanf(" %s" , tempSurname);
+				
+				printf("Password: ");
+				scanf(" %s" , tempPassword);
+				
+				printf("Sold: ");
+				scanf(" %ld" , &tempSold);
+
+				userAcc currentClient = createClient(tempID, tempCNP, tempIBAN,
+				tempSurname, tempName, tempPassword, tempSold);
+				if (!addUser(table , currentClient)){
+					printf("AddUser function error!\n");
+					exit(EXIT_FAILURE);
+				} else {
+					printf("User %s %s was added succesfully!\n" , tempName , tempSurname);
+				}
+
+			break;
+			case '3':
+				
+			break;
+			case '4':
+				char *targetIBAN = malloc(sizeof(char) * MAX_IBAN_LENGHT);
+				printf("Enter the IBAN for the searched user : ");
+				scanf("%s" , targetIBAN);
+				if(!checkClient(table , targetIBAN)){
+					printf("Invalid user!\n");
+					return;
+				}
+				free(targetIBAN);
+			break;
+			case '5':
+				
+			break;
+			default : 
+				printf("Invalid command!\n");
+			break;
+		}
+		
 	}
-	free(targetIBAN);
+
 }
 
 void displayBankingLogo(){

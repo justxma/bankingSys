@@ -32,4 +32,6 @@ typedef struct userAcc {
 void	  loadDataBase(dbConfig *dataBaseConfig, hashTable *table);
 bool checkClient(hashTable *table, const char *targetIBAN);
 
+void displayDB(hashTable *table);
+
 #endif

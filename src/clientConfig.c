@@ -113,3 +113,21 @@ bool checkClient(hashTable *table, const char *targetIBAN){
 //     printf("%s\n\n" , buffer);
 //   }
 // }
+
+
+void displayDB(hashTable *table){
+	if(table->size == 0 || table->count == 0){
+		printf("\nTable is empty!\n\n");
+		return ;
+	}
+
+	for(size_t i = 0 ; i < table->size ; ++i){
+		clientList *current = table->users[i];
+		if(current == NULL) continue;
+		while(current != NULL){
+			printf("\nClient Info : \nID : %d\nCNP : %ld\nIBAN : %s\nName : %s\nSurname : %s\nPassword : %s\nSold : %ld\n" , current->user->ID , current->user->CNP , current->user->IBAN , current->user->name , current->user->surname , current->user->password , current->user->sold);
+			current = current->next;
+		}
+	}
+
+}
