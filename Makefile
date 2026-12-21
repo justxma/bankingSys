@@ -23,6 +23,7 @@ CFLAGS = -Wall -Werror -Wextra -g
 SRC = coreFile.c 
 EXT = ./src/cryptString.c ./src/configDB.c ./src/clientConfig.c ./src/hashTable.c
 
+DB_SOURCE = dataBase
 EXEC_PATH=executableFiles
 EXEC=$(EXEC_PATH)/coreFile
 
@@ -57,6 +58,13 @@ clean :
 	@printf ""
 
 	@-rm -rf $(EXEC_PATH)
+
+delDB : 
+	@printf ""
+	@printf "$(newline)$(BOLD_YELLOW)[cleaning ...]$(NC)$(YELLOW) Removing data base (created for developing measures)$(newline)"
+	@printf ""
+
+	@- rm -rf $(DB_SOURCE)
 
 # Custom code formatting rule
 format:

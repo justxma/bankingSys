@@ -77,11 +77,6 @@ short int loadConfigFile(dbConfig *config)
 void verifyFile(dbConfig *fileConfig)
 {
 	FILE *file = fopen(FILE_PATH, "rb");
-	// if (file == NULL) {
-	// 	printf(BOLD_RED
-	// 	       "Error occured when opening config file!\n" RESET);
-	// 	return;
-	// }
 
 	/*
 		Creating the minimal set up for data base
